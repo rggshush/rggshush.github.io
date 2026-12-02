@@ -61,7 +61,10 @@
       const { ip } = await response.json();
       if (typeof ip !== 'string' || !ip.trim()) throw new Error('Missing IP');
       const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip.trim()));
-      const character = characters[new DataView(hash).getUint32(0) % characters.length];
+      const digest = new DataView(hash);
+      const previousIndex = digest.getUint32(0) % characters.length;
+      const offset = 1 + digest.getUint32(4) % (characters.length - 1);
+      const character = characters[(previousIndex + offset) % characters.length];
       location.replace('https://namu.wiki/w/' + encodeURIComponent(character));
     } catch {
       status.textContent = '공인 IP를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.';
